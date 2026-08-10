@@ -1,121 +1,88 @@
+import { zodResolver } from '@hookform/resolvers/zod'
 import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
-import heroImg from './assets/hero.png'
+import { useForm } from 'react-hook-form'
 import './App.css'
+import { interviewRequestSchema, type InterviewRequest } from './validation/interviewRequestSchema'
+
+type FieldProps = {
+  id: keyof InterviewRequest
+  label: string
+  error?: string
+  children: React.ReactNode
+}
+
+function FormField({ id, label, error, children }: FieldProps) {
+  return (
+    <div className="field">
+      <label htmlFor={id}>{label}</label>
+      {children}
+      {error && <p className="field-error" id={`${id}-error`} role="alert">{error}</p>}
+    </div>
+  )
+}
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [submitted, setSubmitted] = useState(false)
+  const { register, handleSubmit, reset, formState: { errors, isSubmitting } } = useForm<InterviewRequest>({
+    resolver: zodResolver(interviewRequestSchema),
+    mode: 'onSubmit',
+    defaultValues: { fullName: '', email: '', company: '', message: '' },
+  })
+
+  const onSubmit = (data: InterviewRequest) => {
+    void data
+    setSubmitted(true)
+    reset()
+  }
+
+  const errorProps = (name: keyof InterviewRequest) => ({
+    'aria-invalid': errors[name] ? true as const : false as const,
+    'aria-describedby': errors[name] ? `${name}-error` : undefined,
+  })
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
-        </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
-        <button
-          type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
-        >
-          Count is {count}
-        </button>
-      </section>
+    <main>
+      <header className="site-header">
+        <a className="brand" href="#top" aria-label="Maya Chen home"><span>MC</span>Maya Chen</a>
+        <nav aria-label="Main navigation"><a href="#work">Work</a><a href="#about">About</a><a className="active" href="#contact">Contact</a></nav>
+      </header>
 
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
+      <section className="contact" id="contact">
+        <div className="contact-intro">
+          <p className="kicker">Interview requests</p>
+          <h1>Let’s make your next idea <em>matter.</em></h1>
+          <p className="lede">I’m always interested in thoughtful teams, ambitious products, and conversations about the future of design.</p>
+          <div className="email-block"><span>Email me directly</span><a href="mailto:hello@mayachen.design">hello@mayachen.design ↗</a></div>
+          <p className="availability"><i /> Currently open to conversations</p>
         </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
+
+        <div className="form-card">
+          <div className="form-header"><p>Start a conversation</p><span>Usually replies within 2 days</span></div>
+          <form noValidate onSubmit={handleSubmit(onSubmit)}>
+            <FormField id="fullName" label="Full name" error={errors.fullName?.message}>
+              <input id="fullName" type="text" autoComplete="name" placeholder="Your name" maxLength={60} {...register('fullName')} {...errorProps('fullName')} />
+            </FormField>
+            <div className="split-fields">
+              <FormField id="email" label="Email address" error={errors.email?.message}>
+                <input id="email" type="email" autoComplete="email" placeholder="you@company.com" {...register('email')} {...errorProps('email')} />
+              </FormField>
+              <FormField id="company" label="Company (optional)" error={errors.company?.message}>
+                <input id="company" type="text" autoComplete="organization" placeholder="Company name" maxLength={80} {...register('company')} {...errorProps('company')} />
+              </FormField>
+            </div>
+            <FormField id="message" label="Message" error={errors.message?.message}>
+              <textarea id="message" placeholder="Tell me about the role, team, and what you're building…" maxLength={500} {...register('message')} {...errorProps('message')} />
+            </FormField>
+            <div className="form-footer"><p>By sending, you agree to my <a href="#privacy">privacy policy</a>.</p><button type="submit" disabled={isSubmitting}>Send request <span aria-hidden="true">→</span></button></div>
+          </form>
+          <div className="success-message" aria-live="polite" aria-atomic="true">
+            {submitted && <p><strong>Thanks — your request is ready!</strong> I’ll get back to you within two business days.</p>}
+          </div>
         </div>
       </section>
 
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
+      <footer><p>© 2026 Maya Chen</p><p>Product designer · San Francisco</p></footer>
+    </main>
   )
 }
 
